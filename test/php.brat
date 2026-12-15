@@ -50,3 +50,7 @@
   [ $status -eq 0 ]
   match "$stdout" 'string(27) "This is the Euro symbol €"'
 }
+
+@test "is not thread safe" {
+  [ "$(in_image php -r 'echo PHP_ZTS ? "zts" : "nts";')" = nts ]
+}
