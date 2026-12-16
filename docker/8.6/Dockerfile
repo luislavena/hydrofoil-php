@@ -233,8 +233,8 @@ RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
     mkdir -p /etc/mise; \
     { \
         echo '[tools]'; \
-        echo 'node = "24.21.0"'; \
-        echo 'pnpm = "12.4.2"'; \
+        echo 'node = "26.15.0"'; \
+        echo 'pnpm = "12.29.0"'; \
         echo ''; \
         echo '[settings]'; \
         echo 'not_found_auto_install = false'; \
