@@ -1,4 +1,4 @@
-VERSION ?= 8.5
+VERSION ?= 8.6
 REGISTRY ?= ghcr.io
 
 DOCKERFILE := docker/${VERSION}/Dockerfile

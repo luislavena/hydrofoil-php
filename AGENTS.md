@@ -20,7 +20,7 @@ Technologies: Dockerfile, YAML (GitHub Actions), Makefile, Shell (Brat), JSON
 docker/
   8.1/                # PHP 8.1, end of life: kept for reference, not built
   8.2/, 8.3/          # PHP 8.2 and 8.3 (Debian bookworm)
-  8.4/, 8.5/          # PHP 8.4 and 8.5 (Debian trixie) - 8.5 is latest
+  8.4/, 8.5/, 8.6/    # PHP 8.4 to 8.6 (Debian trixie) - 8.6 is latest
     Dockerfile        # Build definition
     test/             # Image tests: symlinks to test/, plus version-only tests
 test/                 # Shared image tests (Brat)
@@ -31,15 +31,15 @@ Makefile              # Build and test commands
 ## Commands
 
 ```bash
-make build VERSION=8.5    # Build image (default: 8.5)
-make test VERSION=8.5     # Build and test (default: 8.5)
+make build VERSION=8.6    # Build image (default: 8.6)
+make test VERSION=8.6     # Build and test (default: 8.6)
 ```
 
 Run one test file or one test, against an image you built:
 
 ```bash
-IMAGE=ghcr.io/luislavena/hydrofoil-php:8.5 vendor/brat docker/8.5/test/php.brat
-IMAGE=ghcr.io/luislavena/hydrofoil-php:8.5 vendor/brat docker/8.5/test/php.brat:10
+IMAGE=ghcr.io/luislavena/hydrofoil-php:8.6 vendor/brat docker/8.6/test/php.brat
+IMAGE=ghcr.io/luislavena/hydrofoil-php:8.6 vendor/brat docker/8.6/test/php.brat:10
 ```
 
 ## PHP versions configuration
@@ -53,6 +53,16 @@ To retire a version that reached end of life, remove it from versions.json
 and move its badge to the unsupported row in `README.md`. Keep its
 `docker/<version>` folder.
 
+## PHP 8.6 notes
+
+The official 8.6 images differ from 8.5, so `docker/8.6/Dockerfile` does:
+
+- Use the `nts` variant: as of 8.6 the `cli` images are built with ZTS
+- Install `mbstring`: the 8.6 base image no longer ships it
+- Pin `memcached`, `redis` and `xdebug` to a commit or a pre-release,
+  because their stable releases do not support 8.6 yet. Go back to
+  `<name>-stable` once a stable release does (the Dockerfile says which)
+
 ## Tools versions
 
 When updating a tool:
@@ -65,12 +75,12 @@ For NodeJS and pnpm on PHP 8.5 and newer, this does not apply. See
 
 ## NodeJS tooling (8.5 and newer)
 
-Version 8.5 installs NodeJS and pnpm with mise, not with per-CPU download
-blocks. To change a version:
+Version 8.5 and newer install NodeJS and pnpm with mise, not with per-CPU
+download blocks. To change a version:
 
 1. Edit the `node = "..."` or `pnpm = "..."` line in section 6 of the
    Dockerfile, which writes `/etc/mise/config.toml` at build time
-2. Run `make test VERSION=8.5` to verify
+2. Run `make test VERSION=X.Y` to verify
 
 No SHA256 values are needed, mise checks the downloads.
 
@@ -107,8 +117,8 @@ it publishes the image.
 - Put a test that applies to every version in the shared `test/` folder, and
   symlink it from each `docker/<version>/test` folder (Eg.
   `ln -s ../../../test/php.brat docker/8.5/test/php.brat`). Put a test that
-  applies to one version only in that version folder (Eg.
-  `docker/8.5/test/mise.brat`). 8.4 and older symlink `nodesource.brat`.
+  applies to one version only in that version folder. 8.5 and newer symlink
+  `mise.brat`; 8.4 and older symlink `nodesource.brat`.
 - Brat sets `DIR` from the path it was given, without following symlinks, so
   each version folder also symlinks `helper.sh`. `helper.sh` sets
   `PHP_MAJOR_MINOR` from the folder name (`docker/8.5/test` gives `8.5`).

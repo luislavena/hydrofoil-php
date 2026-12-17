@@ -14,5 +14,9 @@
   "8.5": {
     "php_full": "8.5.13",
     "base_distro": "trixie"
+  },
+  "8.6": {
+    "php_full": "8.6.0",
+    "base_distro": "trixie"
   }
 }
