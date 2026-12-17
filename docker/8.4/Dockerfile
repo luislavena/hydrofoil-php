@@ -1,6 +1,6 @@
 # syntax = docker/dockerfile:1.4
 
-ARG PHP_VERSION=8.4.28
+ARG PHP_VERSION=8.4.29
 ARG BASE_DISTRO=trixie
 
 # ---

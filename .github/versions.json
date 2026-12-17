@@ -1,22 +1,22 @@
 {
   "8.2": {
-    "php_full": "8.2.36",
+    "php_full": "8.2.37",
     "base_distro": "bookworm"
   },
   "8.3": {
-    "php_full": "8.3.37",
+    "php_full": "8.3.38",
     "base_distro": "bookworm"
   },
   "8.4": {
-    "php_full": "8.4.28",
+    "php_full": "8.4.29",
     "base_distro": "trixie"
   },
   "8.5": {
-    "php_full": "8.5.13",
+    "php_full": "8.5.14",
     "base_distro": "trixie"
   },
   "8.6": {
-    "php_full": "8.6.0",
+    "php_full": "8.6.1",
     "base_distro": "trixie"
   }
 }

@@ -1,6 +1,6 @@
 # syntax = docker/dockerfile:1.4
 
-ARG PHP_VERSION=8.6.0
+ARG PHP_VERSION=8.6.1
 ARG BASE_DISTRO=trixie
 
 # ---
@@ -135,6 +135,30 @@ RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
         https://github.com/mlocati/docker-php-extension-installer/releases/download/${PHP_EXT_INSTALLER_VERSION}/install-php-extensions; \
       echo "${PHP_EXT_INSTALLER_SHA256SUM} *install-php-extensions" | sha256sum -c - >/dev/null 2>&1; \
       chmod +x install-php-extensions; \
+    }; \
+    # ---
+    # Install PEAR (and so pecl) from a pinned source
+    #
+    # As of 8.6 the base image no longer ships pear or pecl. When pecl is
+    # missing, the extension installer downloads PEAR from pear.php.net,
+    # which can return an empty file that installs nothing. Install it here
+    # with the same php flags the installer uses, so pecl lands in
+    # /usr/local/bin and the installer skips its own download.
+    #
+    # Ref: https://github.com/docker-library/php/pull/1654
+    # Ref: https://github.com/pear/pearweb_phars
+    export \
+      PEAR_PHARS_COMMIT=72aa5f771f56aaf826641b21159453f993e44450 \
+      PEAR_INSTALLER_SHA256SUM=a71349da29f1a6e3f0792695b167e582375a93c70c0e9d35e7c4675697c5f039 \
+    ; \
+    { \
+      curl --fail -Lo install-pear-nozlib.phar \
+        https://raw.githubusercontent.com/pear/pearweb_phars/${PEAR_PHARS_COMMIT}/install-pear-nozlib.phar; \
+      echo "${PEAR_INSTALLER_SHA256SUM} *install-pear-nozlib.phar" | sha256sum -c - >/dev/null 2>&1; \
+      php -n -dshort_open_tag=0 -dopen_basedir= -derror_reporting=1803 -dmemory_limit=-1 \
+        install-pear-nozlib.phar -d "$(php-config --prefix)/lib/php" -b "$(php-config --prefix)/bin"; \
+      rm -f install-pear-nozlib.phar; \
+      [ "$(command -v pecl)" = '/usr/local/bin/pecl' ]; \
     }; \
     # ---
     # Install common PHP extensions
